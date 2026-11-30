@@ -602,3 +602,17 @@ button:focus-visible {
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* Only used by the web version. Reddit shows its own toasts. */
+.web-toast {
+  position: fixed;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  left: 50%;
+  z-index: 10;
+  padding: 10px 18px;
+  color: var(--ink);
+  font-weight: 800;
+  background: var(--gold);
+  border-radius: 10px;
+  transform: translateX(-50%);
+}

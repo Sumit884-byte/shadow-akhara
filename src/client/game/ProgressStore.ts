@@ -1,4 +1,5 @@
 import { context } from '@devvit/web/client';
+import { hasServer } from './platform';
 import {
   applyVictory,
   createProgress,
@@ -39,6 +40,8 @@ const request = async (
   path: string,
   report?: VictoryReport
 ): Promise<ServerReply> => {
+  // Saves progress in this browser, as for logged-out players on Reddit.
+  if (!hasServer) return { kind: 'anonymous' };
   try {
     const response = await fetch(path, {
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),

@@ -1,4 +1,5 @@
 import { context } from '@devvit/web/client';
+import { hasServer } from './platform';
 import { isRecord } from '../../shared/progress';
 import { parseBoards, parseSurvivorScore } from '../../shared/survivor';
 import type { SurvivorBoards, SurvivorScore } from '../../shared/survivor';
@@ -30,6 +31,7 @@ const request = async (
   path: string,
   payload?: object
 ): Promise<Reply | null> => {
+  if (!hasServer) return null;
   try {
     const response = await fetch(path, {
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),

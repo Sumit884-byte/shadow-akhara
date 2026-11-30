@@ -1,0 +1,8 @@
+node_modules
+dist
+dist-web
+demo
+docs
+AGENTS.md
+.env
+.env.*

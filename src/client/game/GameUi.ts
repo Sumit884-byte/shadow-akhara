@@ -16,6 +16,7 @@ import type {
 import { ARENAS, ARENA_LIST } from './arenas';
 import type { Bout, MenuMode, SceneMode } from './bouts';
 import type { Fighter } from './Fighter';
+import { hasServer } from './platform';
 import type { Action, InputController } from './InputController';
 import type { ScoreReport, ScoreStatus, SurvivorBest } from './SurvivorStore';
 import { MAX_GRIP } from './types';
@@ -135,8 +136,9 @@ const SCORE_MESSAGES: Record<ScoreStatus, string> = {
   saved: 'Score saved to the leaderboard.',
   queued:
     'You seem to be offline. Your score will be sent when you open Survivor again. Do that within 6 hours.',
-  unranked:
-    'This run is not on the leaderboard. You need to be logged in and online when it starts.',
+  unranked: hasServer
+    ? 'This run is not on the leaderboard. You need to be logged in and online when it starts.'
+    : 'Leaderboards are only available when you play on Reddit.',
 };
 
 const createButton = (
@@ -441,7 +443,9 @@ export class GameUi {
 
     void loading.then((boards) => {
       if (!boards) {
-        you.textContent = 'The leaderboard is not available right now.';
+        you.textContent = hasServer
+          ? 'The leaderboard is not available right now.'
+          : 'Leaderboards are only available when you play on Reddit.';
         return;
       }
       const views = [
