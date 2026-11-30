@@ -353,6 +353,10 @@ button:focus-visible {
   border-radius: 12px;
 }
 
+.modes:empty {
+  display: none;
+}
+
 .mode {
   min-height: 40px;
   padding: 0 12px;

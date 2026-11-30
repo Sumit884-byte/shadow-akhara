@@ -1,5 +1,9 @@
 # Shadow Akhara
 
+**[▶ Play the web version](https://shadow-akhara.vercel.app)**
+
+The web version saves your progress in your browser. Leaderboards, community daily clears and saving to your Reddit account are only available on Reddit.
+
 A colourful martial arts fighting game you can play inside a Reddit post. Empty your rival's Grip, knock their weapon loose, snatch it and win the bout with it.
 
 There is no shop and no currency. You earn every weapon by fighting, and all 23 fighting options, including bare hands, are based on real weapons and martial arts. There is no magic.
@@ -71,6 +75,7 @@ Built with [Devvit Web](https://developers.reddit.com/), [Phaser 4](https://phas
 | --- | --- |
 | `npm run login` | Logs in to Reddit |
 | `npm run dev` | Starts a playtest on your test community |
+| `npm run build:web` | Builds the web version for Vercel |
 | `npm run build` | Builds the game and server |
 | `npm run test:types` | Checks TypeScript types |
 | `npm run lint` | Checks the code for problems |
