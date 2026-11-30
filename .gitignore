@@ -1,0 +1,9 @@
+node_modules
+.DS_Store
+dist
+.env
+.env.*
+
+# Local developer notes
+/docs/
+/AGENTS.md

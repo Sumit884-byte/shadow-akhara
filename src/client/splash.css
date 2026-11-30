@@ -1,0 +1,69 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+.app {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 24px;
+  color: #fff6df;
+  font-family: 'Trebuchet MS', 'Avenir Next', 'Segoe UI', sans-serif;
+  background:
+    radial-gradient(circle at 50% 42%, #ffd23f 0 17%, transparent 17.5%),
+    linear-gradient(#176b87 0 30%, #ff8a4c 72%, #a83b24 72.3%);
+  touch-action: pan-y;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  align-items: center;
+  text-align: center;
+}
+
+.title {
+  font-size: clamp(40px, 11vw, 76px);
+  line-height: 1;
+  text-shadow: 0 4px 0 #241632;
+}
+
+.description {
+  max-width: 26em;
+  padding: 6px 12px;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.35;
+  background: #241632;
+  border-radius: 8px;
+}
+
+.daily {
+  padding: 4px 12px;
+  color: #241632;
+  font-size: 16px;
+  font-weight: 900;
+  background: #ffd23f;
+  border: 3px solid #241632;
+  border-radius: 8px;
+}
+
+.start-button {
+  min-height: 52px;
+  padding: 0 28px;
+  color: #241632;
+  font: inherit;
+  font-size: 19px;
+  font-weight: 900;
+  background: #ffd23f;
+  border: 3px solid #241632;
+  border-radius: 14px;
+  cursor: pointer;
+}
+
+.start-button:focus-visible {
+  outline: 4px solid #2fe0c8;
+  outline-offset: 2px;
+}

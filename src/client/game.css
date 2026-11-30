@@ -1,0 +1,604 @@
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  --ink: #241632;
+  --cream: #fff6df;
+  --gold: #ffd23f;
+  --coral: #ff5a3c;
+  --teal: #2fe0c8;
+}
+
+body {
+  margin: 0;
+  color: var(--cream);
+  background-color: #2a1440;
+  font-family: 'Trebuchet MS', 'Avenir Next', 'Segoe UI', sans-serif;
+  overscroll-behavior: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+button:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 2px;
+}
+
+#app {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+#game-container {
+  width: 100%;
+  height: 100%;
+}
+
+#ui {
+  position: absolute;
+  inset: 0;
+  outline: none;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* HUD */
+
+.hud {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: calc(10px + env(safe-area-inset-top)) 14px 0;
+}
+
+.plate {
+  flex: 1;
+  min-width: 0;
+  max-width: 440px;
+  text-shadow: 0 2px 3px var(--ink);
+}
+
+.plate-right {
+  text-align: right;
+}
+
+.plate-name,
+.plate-weapon {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plate-weapon {
+  font-size: 12px;
+}
+
+.bar {
+  height: 16px;
+  margin: 4px 0;
+  overflow: hidden;
+  background: rgb(36 22 50 / 75%);
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+}
+
+.bar-grip {
+  height: 10px;
+}
+
+.bar-fill {
+  height: 100%;
+  background: linear-gradient(#ff8b5c, #f0323c);
+  transform-origin: left;
+}
+
+.bar-grip .bar-fill {
+  background: linear-gradient(#ffe886, #ffb703);
+}
+
+.plate-right .bar-fill {
+  transform-origin: right;
+}
+
+.bar-grip.low {
+  border-color: var(--coral);
+}
+
+.notice,
+.banner {
+  position: absolute;
+  right: 12px;
+  left: 12px;
+  text-align: center;
+  text-shadow:
+    0 3px 0 var(--ink),
+    0 0 12px var(--ink);
+}
+
+.notice {
+  top: calc(92px + env(safe-area-inset-top));
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.banner {
+  top: 24%;
+  color: var(--gold);
+  font-size: clamp(26px, 6vw, 56px);
+  font-weight: 900;
+  opacity: 0;
+  transform: scale(0.85);
+  transition:
+    opacity 120ms,
+    transform 120ms;
+}
+
+.banner.visible {
+  opacity: 1;
+  transform: none;
+}
+
+#ui[data-mode='menu'] :is(.hud, .timer, .notice, .banner, .controls) {
+  visibility: hidden;
+}
+
+.notice {
+  max-width: 620px;
+  margin: 0 auto;
+}
+
+.notice:not(:empty) {
+  padding: 6px 12px;
+  background: rgb(36 22 50 / 75%);
+  border-radius: 10px;
+}
+
+.timer {
+  position: absolute;
+  top: calc(84px + env(safe-area-inset-top));
+  right: 12px;
+  left: 12px;
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 900;
+  text-align: center;
+  text-shadow: 0 2px 4px var(--ink);
+}
+
+.timer:not(:empty) + .notice {
+  top: calc(116px + env(safe-area-inset-top));
+}
+
+.timer.tired {
+  color: var(--gold);
+}
+
+.skip {
+  position: absolute;
+  top: calc(172px + env(safe-area-inset-top));
+  right: 12px;
+}
+
+/* Touch buttons */
+
+.controls {
+  display: none;
+}
+
+.touch .controls {
+  position: absolute;
+  right: calc(12px + env(safe-area-inset-right));
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  left: calc(12px + env(safe-area-inset-left));
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.pad {
+  --size: clamp(54px, 15vmin, 76px);
+
+  display: grid;
+  gap: 8px;
+}
+
+.pad-move {
+  grid-template:
+    'jump jump' var(--size) 'left right' var(--size) / var(--size)
+    var(--size);
+}
+
+.pad-attack {
+  grid-template:
+    'grab block' var(--size) 'light heavy' var(--size) / var(--size)
+    var(--size);
+}
+
+.touch-left {
+  grid-area: left;
+}
+
+.touch-right {
+  grid-area: right;
+}
+
+.touch-jump {
+  grid-area: jump;
+}
+
+.touch-grab {
+  --tone: 255 210 63;
+
+  grid-area: grab;
+}
+
+.touch-block {
+  --tone: 47 224 200;
+
+  grid-area: block;
+}
+
+.touch-light {
+  --tone: 255 160 70;
+
+  grid-area: light;
+}
+
+.touch-heavy {
+  --tone: 255 90 60;
+
+  grid-area: heavy;
+}
+
+.touch-button {
+  padding: 0;
+  font-size: 14px;
+  font-weight: 800;
+  text-shadow: 0 1px 3px var(--ink);
+  background: rgb(var(--tone, 255 246 223) / 32%);
+  border: 2px solid rgb(var(--tone, 255 246 223) / 80%);
+  border-radius: 20px;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.touch-button.down {
+  background: rgb(var(--tone, 255 246 223) / 70%);
+}
+
+@media (orientation: portrait) {
+  /* The fight sits above the buttons, so thumbs do not cover it. */
+  .touch #game-container {
+    height: calc(100% - 230px - env(safe-area-inset-bottom));
+  }
+
+  .touch .controls {
+    bottom: calc(28px + env(safe-area-inset-bottom));
+  }
+
+  .pad {
+    --size: clamp(60px, 20vmin, 84px);
+  }
+}
+
+/* Weapon rack and results */
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+#ui[data-mode='fight'] .overlay {
+  display: none;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  max-height: 100%;
+  padding: 14px 14px calc(14px + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  text-align: center;
+  background: rgb(36 22 50 / 88%);
+  border-top: 4px solid var(--gold);
+  pointer-events: auto;
+}
+
+.panel > * {
+  flex-shrink: 0;
+  margin: 0;
+}
+
+.panel-title {
+  color: var(--gold);
+  font-size: clamp(20px, 3.4vw, 30px);
+  line-height: 1.1;
+}
+
+.hazard,
+.opponent,
+.weapon-details {
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.opponent strong {
+  color: var(--teal);
+}
+
+.modes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  padding: 4px;
+  background: #1b0f2b;
+  border-radius: 12px;
+}
+
+.mode {
+  min-height: 40px;
+  padding: 0 12px;
+  font-size: 14px;
+  font-weight: 800;
+  background: none;
+  border: 0;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.mode[aria-pressed='true'] {
+  color: var(--ink);
+  background: var(--teal);
+}
+
+.leaderboard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  max-width: 460px;
+}
+
+.leaderboard-title,
+.leaderboard .hazard {
+  margin: 0;
+}
+
+.leaderboard-title {
+  color: var(--gold);
+  font-size: 18px;
+}
+
+.scores {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.score {
+  display: flex;
+  gap: 10px;
+  padding: 6px 10px;
+  font-size: 14px;
+  font-weight: 700;
+  border-radius: 6px;
+}
+
+.score:nth-child(odd) {
+  background: rgb(75 47 102 / 60%);
+}
+
+.score.score-you {
+  color: var(--ink);
+  background: var(--gold);
+}
+
+.score-rank {
+  width: 1.6em;
+}
+
+.score-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.score-time {
+  font-variant-numeric: tabular-nums;
+}
+
+.moves {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 4px 18px;
+  width: 100%;
+  max-width: 780px;
+  padding: 0;
+  font-size: 14px;
+  text-align: left;
+  list-style: none;
+}
+
+.moves strong {
+  color: var(--gold);
+}
+
+.stages {
+  display: flex;
+  gap: 8px;
+}
+
+.stage {
+  width: 44px;
+  height: 44px;
+  font-weight: 800;
+  background: #4b2f66;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.stage.cleared {
+  color: var(--ink);
+  background: var(--teal);
+}
+
+.stage[aria-pressed='true'] {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px var(--gold);
+}
+
+.stage:disabled {
+  cursor: not-allowed;
+  opacity: 0.35;
+}
+
+.rack {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  padding: 4px;
+  overflow-x: auto;
+}
+
+/* Auto margins centre the cards but still let a full rack scroll. */
+.rack > :first-child {
+  margin-left: auto;
+}
+
+.rack > :last-child {
+  margin-right: auto;
+}
+
+.weapon-card,
+.reward {
+  display: flex;
+  flex: 0 0 124px;
+  flex-direction: column;
+  gap: 2px;
+  align-items: center;
+  padding: 8px 6px;
+  background: #4b2f66;
+  border: 3px solid transparent;
+  border-radius: 12px;
+}
+
+.weapon-card {
+  cursor: pointer;
+}
+
+.weapon-card[aria-pressed='true'],
+.reward {
+  background: #66418a;
+  border-color: var(--temper);
+}
+
+.weapon-icon {
+  width: 60px;
+  height: 60px;
+}
+
+.weapon-name {
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.weapon-tier {
+  color: var(--temper);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.rewards {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+
+.panel-result {
+  gap: 14px;
+  padding-top: 24px;
+}
+
+.primary {
+  min-width: 200px;
+  min-height: 48px;
+  padding: 0 24px;
+  color: var(--ink);
+  font-size: 19px;
+  font-weight: 900;
+  background: var(--gold);
+  border: 0;
+  border-bottom: 4px solid #d98e04;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.secondary {
+  min-height: 44px;
+  padding: 0 16px;
+  font-size: 14px;
+  font-weight: 800;
+  background: rgb(75 47 102 / 85%);
+  border: 2px solid rgb(255 246 223 / 55%);
+  border-radius: 12px;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.keys {
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+.touch .keys {
+  display: none;
+}
+
+@media (max-height: 460px) {
+  .panel {
+    gap: 5px;
+    padding-top: 8px;
+  }
+
+  .weapon-icon {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .banner {
+    transition: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .panel > .modes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}
