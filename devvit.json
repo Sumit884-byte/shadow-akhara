@@ -40,5 +40,8 @@
   },
   "dev": {
     "subreddit": "shadow_akhara_dev"
+  },
+  "marketingAssets": {
+    "icon": "public/icon.png"
   }
 }

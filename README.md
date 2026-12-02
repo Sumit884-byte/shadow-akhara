@@ -98,6 +98,8 @@ Each arena's music is in `public/assets/music/`. Its `loopSeconds` in `src/clien
 
 To add or replace art, put PNGs in the matching folder in `public/assets/`, then rebuild. Any missing art uses a placeholder.
 
+The app icon is `public/icon.png` (1024 x 1024). `devvit.json` uses it as the Reddit app's icon, and the web pages use smaller copies as their tab and home-screen icons. To make it again from the Unity project's art, run `python3 tools/make_icon.py`. It expects the Unity project at `../ShadowAkharaUnity`. Then remake `favicon-32.png` and `apple-touch-icon.png` from it.
+
 ### Unity v2 in the Reddit post
 
 The Reddit post now opens the Unity v2 game instead of the Phaser game. The splash screen's button opens the `v2` entrypoint (`src/client/unity.html`), which loads the Unity web build in `public/unity-v2/Build/`. The Phaser game is unchanged and still built as the `game` entrypoint. To open it again, change `'v2'` back to `'game'` in `src/client/splash.ts`.
