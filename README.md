@@ -125,6 +125,8 @@ Before each build, `tools/patchUnityLoader.mjs` edits `webv2.loader.js` so that 
 
 Each time v2 loads, the loading screen sends a short report to `POST /api/v2/load-report`: when it starts, when it fails, or when it's still starting after 15 seconds. The report includes the browser, the loading steps with their times, and any errors. It appears in `npx devvit logs shadow_akhara_dev`. Nothing is stored and nothing identifies the player.
 
+In v2's weapon duels, a random rival carries no more weapons than the player, just as their armour only covers what the player's covers. Choosing bare hands means a bare-handed bout. A weapon the player picks for the rival on the RIVAL tab is always carried. The daily fight keeps its fixed weapons, which are the same for everyone.
+
 On phones, v2 adapts its layout. Held upright, the world is a strip near the top, with the health bars above it and the touch controls below, and the menus are stacked down the screen. The title screen suggests turning the phone sideways, and so does the splash screen on touchscreens. On touchscreens, the joystick floats under the thumb, with a small dead zone. The buttons are sized in real screen pixels: about 68 px, with 10 px gaps, which is above Apple's 44 pt and Android's 48 dp minimums. The page tells the game its pixel ratio and whether it has a touchscreen, through `SetDevice` on the `GameUi` object. This is in the Unity project's `GameUi.Portrait.cs` and `TouchStick.cs`.
 
 While v2 loads, its loading screen shows how much has downloaded, the connection speed, the time left and the time so far. When it opens, it briefly shows how long loading took. `src/client/loadStats.ts` measures this by counting the bytes of the game files as they arrive.
