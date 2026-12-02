@@ -2,6 +2,9 @@ import type { Fighter } from './Fighter';
 import { BODY_HALF, MAX_SEPARATION, emptyIntent } from './types';
 import type { Direction, EnemyProfile, Intent } from './types';
 
+/** How much likelier a rival is to guard against arrows than against a strike. */
+const ARROW_CAUTION = 0.45;
+
 const directionTo = (from: number, to: number): Direction =>
   to > from ? 1 : to < from ? -1 : 0;
 
@@ -25,6 +28,8 @@ export class EnemyBrain {
   private seenAttack = -1;
   private guardFrom = 0;
   private guardUntil = 0;
+  private braceFrom = 0;
+  private braceUntil = 0;
 
   constructor(private readonly profile: EnemyProfile) {}
 
@@ -35,6 +40,8 @@ export class EnemyBrain {
     tick: number,
     spares: readonly number[] = []
   ): Intent {
+    if (tick >= this.braceFrom && tick < this.braceUntil)
+      return { ...emptyIntent(), block: true };
     this.watchForAttack(self, foe, tick);
     if (tick >= this.guardFrom && tick < this.guardUntil)
       return { ...emptyIntent(), block: true };
@@ -52,6 +59,14 @@ export class EnemyBrain {
       nearestReachable(self, foe, spares)
     );
     return this.plan;
+  }
+
+  /** Called when arrows are coming. A greedy rival sometimes keeps fighting. */
+  noticeArrows(tick: number, endsAt: number) {
+    const { reactionTicks, blockChance } = this.profile;
+    if (Math.random() >= blockChance + ARROW_CAUTION) return;
+    this.braceFrom = tick + reactionTicks * (1 + Math.random());
+    this.braceUntil = endsAt;
   }
 
   private watchForAttack(self: Fighter, foe: Fighter, tick: number) {

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no"
+    />
+    <link rel="stylesheet" href="unity.css" />
+    <title>Shadow Akhara</title>
+  </head>
+
+  <body>
+    <canvas id="unity-canvas" tabindex="-1"></canvas>
+    <div id="unity-loading">
+      <p class="unity-title">Shadow Akhara</p>
+      <div class="unity-bar">
+        <div class="unity-bar-fill" id="unity-bar-fill"></div>
+      </div>
+      <p class="unity-status" id="unity-status">Loading…</p>
+      <p class="unity-stats" id="unity-stats"></p>
+      <p class="unity-time" id="unity-time"></p>
+    </div>
+    <p class="unity-loaded" id="unity-loaded" role="status"></p>
+    <script type="module" src="unity.ts"></script>
+  </body>
+</html>

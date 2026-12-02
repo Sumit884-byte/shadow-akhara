@@ -9,6 +9,15 @@ import {
   pillarHit,
   windAt,
 } from './arenas';
+import {
+  ARROW_UNLOCK_STAGE,
+  arrowPhaseAt,
+  arrowsEndAt,
+  doArrowsLand,
+  resolveArrows,
+} from './arrows';
+import type { ArrowPhase } from './arrows';
+import { ArrowShower } from './ArrowShower';
 import { PLAYER_TEXTURES } from './assets';
 import { createBout, shareText, survivorShareText } from './bouts';
 import type { Bout, SceneMode } from './bouts';
@@ -20,6 +29,7 @@ import { Fighter, separateFighters } from './Fighter';
 import type { GameUi } from './GameUi';
 import { loadPoses, releasePoses } from './loadPoses';
 import type { InputController } from './InputController';
+import type { MusicPlayer } from './MusicPlayer';
 import { Projectile } from './Projectile';
 import type { ProgressStore } from './ProgressStore';
 import { copyResult } from './share';
@@ -57,6 +67,7 @@ export type GameServices = {
   store: ProgressStore;
   survivors: SurvivorStore;
   input: InputController;
+  music: MusicPlayer;
   ui: GameUi;
 };
 
@@ -79,6 +90,8 @@ export class CombatScene extends Phaser.Scene {
   private outcome: VictoryOutcome | null = null;
   private resultTitle = '';
   private wind: Wind = { active: 0, warning: 0 };
+  private arrowPhase: ArrowPhase = 'calm';
+  private shower: ArrowShower;
   private drops: DroppedWeapon[] = [];
   private projectiles: Projectile[] = [];
   private player: Fighter;
@@ -112,6 +125,7 @@ export class CombatScene extends Phaser.Scene {
       round: (run?.cleared ?? 0) + 1,
       today,
       progress,
+      arrows: this.services.store.arrows,
     });
     this.arena = ARENAS[this.bout.stageId];
     this.coach = null;
@@ -123,17 +137,20 @@ export class CombatScene extends Phaser.Scene {
     this.outcome = null;
     this.resultTitle = '';
     this.wind = { active: 0, warning: 0 };
+    this.arrowPhase = 'calm';
     this.drops = [];
     this.projectiles = [];
     this.gusts = null;
   }
 
   create() {
-    const { store, input, ui } = this.services;
+    const { store, input, music, ui } = this.services;
     const { bout } = this;
     const { enemy } = bout;
 
+    music.play(this.arena.music);
     this.buildArena();
+    this.shower = new ArrowShower(this, this.arena);
     releasePoses(this.textures, ['player', enemy.texture], this.boutWeapons());
     this.loadFighterPoses();
     this.player = new Fighter(this, this.arena, {
@@ -199,6 +216,7 @@ export class CombatScene extends Phaser.Scene {
     this.player.render(alpha, time, this.arena);
     this.enemy.render(alpha, time, this.arena);
     for (const projectile of this.projectiles) projectile.render(alpha);
+    this.shower.render(alpha);
     this.updateCamera(1 - Math.exp(-delta / 140));
     if (this.phase !== 'rack' && this.phase !== 'result') {
       const { ui } = this.services;
@@ -248,9 +266,13 @@ export class CombatScene extends Phaser.Scene {
         const tier = isSurvivor ? 1 : (store.progress.weapons[weaponId] ?? 1);
         if (isSurvivor) this.survivorWeapon = weaponId;
         else this.weaponId = weaponId;
-        this.bout = { ...bout, playerWeapon: weaponId, playerTier: tier };
+        this.bout = { ...this.bout, playerWeapon: weaponId, playerTier: tier };
         this.loadFighterPoses();
         this.player.equip(weaponId, tier);
+      },
+      onArrows: (enabled) => {
+        store.setArrows(enabled);
+        this.bout = { ...this.bout, arrows: enabled };
       },
       onFight: () => this.beginBout(),
     });
@@ -441,6 +463,10 @@ export class CombatScene extends Phaser.Scene {
       title: this.resultTitle,
       mode,
       outcome,
+      arrowsUnlocked:
+        mode === 'duel' &&
+        this.arena.id === ARROW_UNLOCK_STAGE &&
+        outcome?.progress.stageWins[ARROW_UNLOCK_STAGE] === 1,
       streak,
       onShare: summary ? () => void copyResult(summary) : null,
       onContinue: () =>
@@ -461,6 +487,7 @@ export class CombatScene extends Phaser.Scene {
     const { player, enemy, services } = this;
     player.snapshot();
     enemy.snapshot();
+    this.shower.snapshot();
     if (this.phase === 'rack') {
       // Lets the preview settle into the selected weapon's stance.
       player.updateHand();
@@ -476,11 +503,13 @@ export class CombatScene extends Phaser.Scene {
     }
 
     this.phaseTicks++;
+    this.shower.step();
     const fighting = this.phase === 'fight';
     const playerIntent = services.input.consume();
     if (fighting) {
       this.fightTicks++;
       this.updateWind();
+      if (this.bout.arrows) this.updateArrows();
       const drop = this.drops.find(({ embedded }) => embedded);
       const spares = this.projectiles
         .filter(
@@ -517,6 +546,7 @@ export class CombatScene extends Phaser.Scene {
     if (fighting) {
       this.resolveStrikes();
       this.resolveProjectiles();
+      if (this.bout.arrows && doArrowsLand(this.fightTicks)) this.landArrows();
       for (const fighter of [player, enemy]) {
         this.applyHazards(fighter);
         this.checkGrip(fighter);
@@ -828,15 +858,56 @@ export class CombatScene extends Phaser.Scene {
     this.wind = windAt(this.arena, this.fightTicks);
     const { active, warning } = this.wind;
     if (active === previous.active && warning === previous.warning) return;
-    const arrow = (active || warning) === 1 ? '→' : '←';
-    this.services.ui.setNotice(
-      active ? `${arrow} Gust ${arrow}` : warning ? `Wind rising ${arrow}` : ''
-    );
+    this.updateNotice();
     for (const direction of [-1, 1] as const) {
       const emitter = this.gusts?.[direction];
       if (active === direction) emitter?.start();
       else emitter?.stop();
     }
+  }
+
+  private updateArrows() {
+    this.shower.launch(this.fightTicks);
+    const phase = arrowPhaseAt(this.fightTicks);
+    if (phase === this.arrowPhase) return;
+    this.arrowPhase = phase;
+    if (phase === 'warning')
+      this.brain.noticeArrows(this.fightTicks, arrowsEndAt(this.fightTicks));
+    this.updateNotice();
+  }
+
+  private landArrows() {
+    for (const fighter of [this.player, this.enemy]) {
+      this.shower.stopAt(fighter.x);
+      if (fighter.invulnerable > 0) continue;
+      const { guardTicks } = fighter;
+      const result = resolveArrows(guardTicks);
+      fighter.receive(result, fighter.facing);
+      if (result.outcome === 'block') {
+        this.burst(fighter.x, fighter.y - 210, 0xbfd7ff, 8);
+        continue;
+      }
+      this.burst(fighter.x, fighter.y - 170, 0xff8a3d, 16);
+      this.impact(4, 0.004);
+      this.floatText(
+        fighter,
+        guardTicks > 0 ? 'BLOCKED TOO LATE' : 'CAUGHT OUT',
+        '#ff5d6c'
+      );
+    }
+  }
+
+  /** Arrows come first, because they are more dangerous than the wind. */
+  private updateNotice() {
+    const { active, warning } = this.wind;
+    const arrow = (active || warning) === 1 ? '→' : '←';
+    let text = '';
+    if (this.arrowPhase === 'warning')
+      text = 'Arrows! Stop attacking and hold Block';
+    else if (this.arrowPhase === 'volley') text = 'Keep blocking!';
+    else if (active) text = `${arrow} Gust ${arrow}`;
+    else if (warning) text = `Wind rising ${arrow}`;
+    this.services.ui.setNotice(text);
   }
 
   // --------------------------------------------------------------- Effects

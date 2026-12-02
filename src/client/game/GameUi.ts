@@ -14,10 +14,12 @@ import type {
   WeaponId,
 } from '../../shared/progress';
 import { ARENAS, ARENA_LIST } from './arenas';
+import { ARROW_UNLOCK_STAGE, areArrowsUnlocked } from './arrows';
 import type { Bout, MenuMode, SceneMode } from './bouts';
 import type { Fighter } from './Fighter';
 import { hasServer } from './platform';
 import type { Action, InputController } from './InputController';
+import type { MusicPlayer } from './MusicPlayer';
 import type { ScoreReport, ScoreStatus, SurvivorBest } from './SurvivorStore';
 import { MAX_GRIP } from './types';
 import { WEAPONS, temperStyle } from './weapons';
@@ -94,6 +96,7 @@ export type RackOptions = {
   onTraining: () => void;
   onStage: (stageId: StageId) => void;
   onWeapon: (weaponId: WeaponId) => void;
+  onArrows: (enabled: boolean) => void;
   onFight: () => void;
 };
 
@@ -101,6 +104,8 @@ export type ResultOptions = {
   title: string;
   mode: SceneMode;
   outcome: VictoryOutcome | null;
+  /** True when this win unlocked arrow showers. */
+  arrowsUnlocked: boolean;
   streak: number;
   onShare: (() => void) | null;
   onContinue: () => void;
@@ -163,6 +168,8 @@ export class GameUi {
   private readonly banner = element('div', 'banner');
   private readonly overlay = element('div', 'overlay');
   private readonly skip = element('div', 'skip');
+  private readonly sound = element('div', 'sound');
+  private readonly soundButton: HTMLButtonElement;
   private readonly player = createPlate('left');
   private readonly enemy = createPlate('right');
   private readonly icons = new Map<WeaponId, HTMLCanvasElement>();
@@ -171,8 +178,10 @@ export class GameUi {
 
   constructor(
     private readonly root: HTMLElement,
-    input: InputController
+    input: InputController,
+    music: MusicPlayer
   ) {
+    this.soundButton = this.createSoundButton(music);
     this.banner.setAttribute('role', 'status');
     this.hud.append(this.player.root, this.enemy.root);
     this.buildControls(input);
@@ -183,6 +192,7 @@ export class GameUi {
       this.banner,
       this.controls,
       this.skip,
+      this.sound,
       this.overlay
     );
     this.setMode('menu');
@@ -204,6 +214,7 @@ export class GameUi {
     this.overlay.replaceChildren();
     this.skip.replaceChildren();
     this.timer.textContent = '';
+    this.sound.replaceChildren(this.soundButton);
     this.setMode('fight');
     // Takes focus off the Fight button, so Space grabs instead of clicking it.
     this.root.focus();
@@ -326,6 +337,7 @@ export class GameUi {
       } else {
         panel.append(...this.createHandsDetails(options));
       }
+      panel.append(...this.createArrowOption(options));
     }
 
     const fight = createButton(
@@ -360,6 +372,27 @@ export class GameUi {
       stages.append(button);
     }
     return stages;
+  }
+
+  private createArrowOption({ bout, progress, onArrows }: RackOptions) {
+    const unlocked = areArrowsUnlocked(progress);
+    let enabled = bout.arrows;
+    const button = createButton('secondary option', '', () => {
+      enabled = !enabled;
+      refresh();
+      onArrows(enabled);
+    });
+    const refresh = () => {
+      const state = enabled ? 'on' : 'off';
+      button.textContent = `Arrow showers: ${unlocked ? state : 'locked'}`;
+      button.classList.toggle('on', enabled);
+    };
+    button.disabled = !unlocked;
+    refresh();
+    const hint = unlocked
+      ? 'When arrows are coming, stop attacking and hold Block early. If you block too late, they hit you.'
+      : `Win a weapon duel on Stage ${ARROW_UNLOCK_STAGE} to unlock them.`;
+    return [button, element('p', 'hazard', hint)];
   }
 
   private createRack({ weaponId, tierOf, onWeapon }: WeaponPicker) {
@@ -574,7 +607,8 @@ export class GameUi {
   }
 
   showResult(options: ResultOptions) {
-    const { title, mode, outcome, streak, onShare, onContinue } = options;
+    const { title, mode, outcome, arrowsUnlocked, streak } = options;
+    const { onShare, onContinue } = options;
     const panel = element('section', 'panel panel-result');
     panel.append(element('h1', 'panel-title', title));
 
@@ -615,6 +649,15 @@ export class GameUi {
       panel.append(rewards);
     }
 
+    if (arrowsUnlocked)
+      panel.append(
+        element(
+          'p',
+          'opponent',
+          'Arrow showers unlocked! You can turn them on before a duel or hand-to-hand bout.'
+        )
+      );
+
     const button = createButton('primary', 'Continue', onContinue);
     panel.append(button);
     if (onShare)
@@ -626,9 +669,22 @@ export class GameUi {
     this.setNotice('');
     this.banner.classList.remove('visible');
     this.skip.replaceChildren();
+    // The panel can fill the screen, so the button moves into it.
+    panel.append(this.soundButton);
     this.overlay.replaceChildren(panel);
     this.setMode('menu');
     focusTarget.focus({ preventScroll: true });
+  }
+
+  private createSoundButton(music: MusicPlayer) {
+    const label = () => `Music: ${music.isEnabled ? 'on' : 'off'}`;
+    const button = createButton('secondary', label(), () => {
+      music.setEnabled(!music.isEnabled);
+      button.textContent = label();
+      // Takes focus off the button, so Space grabs instead of clicking it.
+      if (this.root.dataset.mode === 'fight') this.root.focus();
+    });
+    return button;
   }
 
   private setMode(mode: 'menu' | 'fight') {

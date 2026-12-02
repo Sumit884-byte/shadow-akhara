@@ -10,6 +10,9 @@
       },
       "game": {
         "entry": "game.html"
+      },
+      "v2": {
+        "entry": "unity.html"
       }
     }
   },

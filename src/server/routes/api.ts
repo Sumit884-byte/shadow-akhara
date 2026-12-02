@@ -13,6 +13,9 @@ import type { Progress } from '../../shared/progress';
 import { parseSurvivorScore } from '../../shared/survivor';
 import { loadBoards, saveScore, startRun } from '../core/survivor';
 import { loadDailyClears, loadProgress, saveVictory } from '../core/progress';
+import { parseDailyResult } from '../../shared/v2daily';
+import type { V2DailyStart, V2DailyStatus } from '../../shared/v2daily';
+import { loadDailyStatus, saveDailyWin, startDailyRun } from '../core/v2daily';
 
 type ErrorResponse = {
   status: 'error';
@@ -238,4 +241,100 @@ api.post('/survivor/score', async (c) => {
       500
     );
   }
+});
+
+// ---------------------------------------------------------------------------
+// Unity v2: the daily special fight's streaks and leaderboard
+// ---------------------------------------------------------------------------
+
+/** Anyone can see the leaderboard. The streak and rank need a logged-in player. */
+api.get('/v2/daily', async (c) => {
+  try {
+    const status = await loadDailyStatus(context.userId, Date.now());
+    return c.json<V2DailyStatus>(status);
+  } catch (error) {
+    console.error('Failed to load the v2 daily status:', error);
+    return c.json<ErrorResponse>(
+      { status: 'error', message: 'Could not load the daily leaderboard' },
+      500
+    );
+  }
+});
+
+api.post('/v2/daily/start', async (c) => {
+  const { userId } = context;
+  if (!userId) {
+    return c.json<ErrorResponse>(
+      { status: 'error', message: 'Log in to join the daily leaderboard' },
+      401
+    );
+  }
+
+  try {
+    const { runId, day } = await startDailyRun(userId, Date.now());
+    return c.json<V2DailyStart>({ type: 'v2-daily-start', runId, day });
+  } catch (error) {
+    console.error('Failed to start a v2 daily run:', error);
+    return c.json<ErrorResponse>(
+      { status: 'error', message: 'Could not start the daily fight' },
+      500
+    );
+  }
+});
+
+api.post('/v2/daily/result', async (c) => {
+  const { userId, username } = context;
+  if (!userId || !username) {
+    return c.json<ErrorResponse>(
+      { status: 'error', message: 'Log in to join the daily leaderboard' },
+      401
+    );
+  }
+
+  const body: unknown = await c.req.json().catch(() => null);
+  const result = parseDailyResult(body);
+  if (!result) {
+    return c.json<ErrorResponse>(
+      { status: 'error', message: 'Invalid daily result' },
+      400
+    );
+  }
+
+  try {
+    const now = Date.now();
+    const saved = await saveDailyWin({ userId, username }, result, now);
+    if (!saved) {
+      return c.json<ErrorResponse>(
+        { status: 'error', message: 'This time is not possible for this run' },
+        400
+      );
+    }
+    const status = await loadDailyStatus(userId, now, saved.newBest);
+    return c.json<V2DailyStatus>(status);
+  } catch (error) {
+    console.error('Failed to save a v2 daily win:', error);
+    return c.json<ErrorResponse>(
+      { status: 'error', message: 'Could not save the daily win' },
+      500
+    );
+  }
+});
+
+/** At most this many lines of at most this many characters are logged from one report. */
+const LOAD_REPORT_LINES = 40;
+const LOAD_REPORT_LINE_LENGTH = 400;
+
+// Diagnostics from the v2 loading screen: what happened while the game was starting and any errors.
+// They only go to the app's logs (`npx devvit logs`). Nothing is stored and nothing identifies the player.
+api.post('/v2/load-report', async (c) => {
+  const body: unknown = await c.req.json().catch(() => null);
+  const lines =
+    typeof body === 'object' && body !== null && 'lines' in body && Array.isArray(body.lines)
+      ? body.lines
+          .filter((line): line is string => typeof line === 'string')
+          .slice(0, LOAD_REPORT_LINES)
+          .map((line) => line.slice(0, LOAD_REPORT_LINE_LENGTH))
+      : [];
+  console.log(`[v2 load report]\n${lines.join('\n')}`);
+  return c.json({ status: 'ok' });
 });

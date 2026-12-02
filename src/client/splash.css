@@ -67,3 +67,69 @@
   outline: 4px solid #2fe0c8;
   outline-offset: 2px;
 }
+
+/* ------------------------------------------------------------------
+ * Unity v2 look: the v2 title art on top, with the text and button below.
+ * The rules above are kept for the Phaser look (without the v2 class).
+ * ------------------------------------------------------------------ */
+
+.app.v2 {
+  align-items: end;
+  padding: 16px 16px 22px;
+  background: #2e1f33 url('splash-v2.jpg') center top / contain no-repeat;
+}
+
+/* Wider than the art: fill the width and let the bottom of the art fall behind the text. */
+@media (min-aspect-ratio: 2 / 1) {
+  .app.v2 {
+    background-size: cover;
+    background-position: center 30%;
+  }
+}
+
+.app.v2 .content {
+  gap: 10px;
+}
+
+.app.v2 .description {
+  font-size: 15px;
+  background: rgba(36, 22, 50, 0.92);
+}
+
+.badge {
+  padding: 4px 12px;
+  color: #ffd23f;
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  background: rgba(36, 22, 50, 0.92);
+  border: 2px solid #ffd23f;
+  border-radius: 999px;
+  max-width: 100%;
+  text-align: center;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Only touchscreens can turn sideways, so only they see this tip. */
+.tip {
+  display: none;
+  margin: 0;
+  font-size: 13px;
+  font-weight: bold;
+  color: #fdf0d5;
+  text-shadow: 0 1px 2px #241632;
+}
+
+@media (pointer: coarse) {
+  .tip {
+    display: block;
+  }
+}
