@@ -200,6 +200,11 @@ export class Fighter {
     return this.state === 'BLOCK' && this.parryTicks > 0;
   }
 
+  /** How long the guard has been up. Attacking or being hit resets it. */
+  get guardTicks() {
+    return this.state === 'BLOCK' ? this.stateTicks : 0;
+  }
+
   get isKnockedBack() {
     return this.state === 'HURT' || this.state === 'STAGGER';
   }

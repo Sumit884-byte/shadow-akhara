@@ -190,6 +190,12 @@ button:focus-visible {
   right: 12px;
 }
 
+.sound {
+  position: absolute;
+  top: calc(172px + env(safe-area-inset-top));
+  left: 12px;
+}
+
 /* Touch buttons */
 
 .controls {
@@ -285,6 +291,16 @@ button:focus-visible {
 
   .touch .controls {
     bottom: calc(28px + env(safe-area-inset-bottom));
+  }
+
+  /* Just above the buttons, so it does not cover the fighters. */
+  .touch .sound {
+    top: auto;
+    bottom: calc(
+      42px + 2 * clamp(60px, 20vmin, 84px) + env(safe-area-inset-bottom)
+    );
+    left: 50%;
+    transform: translateX(-50%);
   }
 
   .pad {
@@ -571,6 +587,16 @@ button:focus-visible {
   border-radius: 12px;
   cursor: pointer;
   pointer-events: auto;
+}
+
+.option.on {
+  color: var(--ink);
+  background: var(--teal);
+}
+
+.option:disabled {
+  opacity: 0.6;
+  cursor: default;
 }
 
 .keys {
