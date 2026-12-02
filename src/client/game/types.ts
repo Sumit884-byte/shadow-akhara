@@ -167,10 +167,18 @@ export type EnemyProfile = {
   aggression: number;
 };
 
+/** A looping music file in public/assets/music, named without its extension. */
+export type MusicTrack = {
+  file: string;
+  /** Length of the loop itself, without the padding at both ends. */
+  loopSeconds: number;
+};
+
 export type ArenaDef = {
   id: StageId;
   name: string;
   texture: string;
+  music: MusicTrack;
   hazard: string;
   enemy: EnemyProfile;
   /** How quickly a walking fighter reaches the speed they want (0 to 1). */

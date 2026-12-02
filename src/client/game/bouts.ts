@@ -14,6 +14,7 @@ import type {
   WeaponId,
 } from '../../shared/progress';
 import { ARENAS } from './arenas';
+import { areArrowsUnlocked } from './arrows';
 import { survivorEnemy } from './survivor';
 import type { EnemyProfile } from './types';
 import { WEAPONS } from './weapons';
@@ -72,6 +73,7 @@ export type Bout = {
   opponentTier: number;
   enemy: EnemyProfile;
   rule: RuleEffect;
+  arrows: boolean;
   daily: DailyChallenge | null;
 };
 
@@ -83,6 +85,8 @@ export type BoutRequest = {
   round: number;
   today: string;
   progress: Progress;
+  /** Whether the player has turned arrow showers on. */
+  arrows: boolean;
 };
 
 export const createBout = (request: BoutRequest): Bout => {
@@ -103,6 +107,8 @@ export const createBout = (request: BoutRequest): Bout => {
       opponentTier: 1,
       enemy: survivorEnemy(ARENAS[stageId].enemy, request.round),
       rule: RULES.classic,
+      // Leaderboard runs all follow the same rules.
+      arrows: false,
       daily: null,
     };
   }
@@ -119,6 +125,7 @@ export const createBout = (request: BoutRequest): Bout => {
       opponentTier: 1,
       enemy: ARENAS[daily.stageId].enemy,
       rule: RULES[daily.rule],
+      arrows: false,
       daily,
     };
   }
@@ -140,6 +147,8 @@ export const createBout = (request: BoutRequest): Bout => {
     opponentTier: tierOf(opponentWeapon),
     enemy: ARENAS[stageId].enemy,
     rule: RULES.classic,
+    arrows:
+      mode !== 'training' && request.arrows && areArrowsUnlocked(progress),
     daily: null,
   };
 };

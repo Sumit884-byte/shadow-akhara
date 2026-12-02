@@ -8,6 +8,7 @@ export const ARENAS: Record<StageId, ArenaDef> = {
     id: 1,
     name: 'Red-Earth Monsoon Akhara',
     texture: 'arena_akhara',
+    music: { file: 'arena_akhara', loopSeconds: 115.63 },
     hazard: 'Slick mud: a missed heavy slides you into danger',
     enemy: {
       name: 'Veeran of the Red Earth',
@@ -40,6 +41,7 @@ export const ARENAS: Record<StageId, ArenaDef> = {
     id: 2,
     name: 'Bamboo & Mallakhamb Courtyard',
     texture: 'arena_courtyard',
+    music: { file: 'arena_courtyard', loopSeconds: 83.41 },
     hazard: 'Wall-kick off the pillars, or slam your rival into one',
     enemy: {
       name: 'Brother Jian',
@@ -72,6 +74,7 @@ export const ARENAS: Record<StageId, ArenaDef> = {
     id: 3,
     name: 'Rain-Slicked Kyoto Temple Bridge',
     texture: 'arena_kyoto',
+    music: { file: 'arena_kyoto', loopSeconds: 59.077 },
     hazard: 'Knock your rival downhill to stun them',
     enemy: {
       name: 'Akane of the Bridge',
@@ -104,6 +107,7 @@ export const ARENAS: Record<StageId, ArenaDef> = {
     id: 4,
     name: 'Wind-Swept Fort Ramparts',
     texture: 'arena_ramparts',
+    music: { file: 'arena_ramparts', loopSeconds: 64 },
     hazard: 'Gusts push jumpers and change heavy swings',
     enemy: {
       name: 'Sir Aldric',
@@ -136,6 +140,7 @@ export const ARENAS: Record<StageId, ArenaDef> = {
     id: 5,
     name: 'Torchlit Sanctum',
     texture: 'arena_sanctum',
+    music: { file: 'arena_sanctum', loopSeconds: 108 },
     hazard: 'Being knocked into the border braziers scorches your Grip',
     enemy: {
       name: 'The Grandmaster',

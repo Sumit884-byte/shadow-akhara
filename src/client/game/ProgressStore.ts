@@ -81,6 +81,8 @@ export class ProgressStore {
   dailyClears: number | null = null;
   /** True once the player has finished or skipped training. */
   trained = false;
+  /** Whether arrow showers are on. They also have to be unlocked. */
+  arrows = false;
 
   get today() {
     return toDay(Date.now() + this.clockOffset);
@@ -97,6 +99,11 @@ export class ProgressStore {
 
   markTrained() {
     this.trained = true;
+    this.writeLocal();
+  }
+
+  setArrows(enabled: boolean) {
+    this.arrows = enabled;
     this.writeLocal();
   }
 
@@ -168,6 +175,7 @@ export class ProgressStore {
       if (!isRecord(saved)) return;
       this.base = parseProgress(saved.base) ?? this.base;
       this.trained = saved.trained === true;
+      this.arrows = saved.arrows === true;
       if (Array.isArray(saved.pending)) {
         this.pending = saved.pending.flatMap(
           (entry: unknown) => parseVictory(entry) ?? []
@@ -186,6 +194,7 @@ export class ProgressStore {
           base: this.base,
           pending: this.pending,
           trained: this.trained,
+          arrows: this.arrows,
         })
       );
     } catch (error) {

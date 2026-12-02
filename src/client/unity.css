@@ -1,0 +1,115 @@
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #1a1024;
+  /* The game handles every touch itself, so the page must not scroll or zoom. */
+  touch-action: none;
+  overscroll-behavior: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+#unity-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+  touch-action: none;
+}
+
+#unity-loading {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: #1a1024;
+  color: #fdf0d5;
+  font-family:
+    'Trebuchet MS',
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  text-align: center;
+  padding: 24px;
+  box-sizing: border-box;
+}
+
+#unity-loading.hidden {
+  display: none;
+}
+
+.unity-title {
+  margin: 0;
+  font-size: 1.8em;
+  font-weight: bold;
+  color: #ffd23f;
+}
+
+.unity-bar {
+  width: min(320px, 80vw);
+  height: 12px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.15);
+  overflow: hidden;
+}
+
+.unity-bar-fill {
+  width: 0%;
+  height: 100%;
+  background: #ffd23f;
+  transition: width 0.2s ease;
+}
+
+.unity-status {
+  margin: 0;
+  max-width: 420px;
+  font-size: 0.95em;
+  line-height: 1.4;
+}
+
+/* Download size, speed and time left. Tabular figures stop the numbers jiggling as they change. */
+.unity-stats,
+.unity-time {
+  margin: 0;
+  max-width: 420px;
+  font-size: 0.85em;
+  line-height: 1.4;
+  color: rgba(253, 240, 213, 0.75);
+  font-variant-numeric: tabular-nums;
+  min-height: 1.4em;
+}
+
+/* Shown briefly over the game once it has loaded, at the top so it doesn't cover "PRESS ANY KEY". */
+.unity-loaded {
+  position: fixed;
+  left: 50%;
+  top: 12px;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 6px 14px;
+  border-radius: 8px;
+  background: rgba(26, 16, 36, 0.85);
+  color: #fdf0d5;
+  font-family:
+    'Trebuchet MS',
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  font-size: 0.85em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+.unity-loaded.shown {
+  opacity: 1;
+}
