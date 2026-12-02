@@ -2,7 +2,7 @@
 
 **[▶ Play the web version](https://shadow-akhara.vercel.app)**
 
-The web version saves your progress in your browser. Leaderboards, community daily clears and saving to your Reddit account are only available on Reddit.
+The web version runs v2, the Unity game that the Reddit post runs, and saves your progress, including your daily streak, in your browser. The daily leaderboard is only available in the Reddit post. The earlier Phaser game is still at [/game.html](https://shadow-akhara.vercel.app/game.html).
 
 A colourful martial arts fighting game you can play inside a Reddit post. Empty your rival's Grip, knock their weapon loose, snatch it and win the bout with it.
 

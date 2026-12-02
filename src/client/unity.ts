@@ -9,6 +9,7 @@ import {
   loadStats,
   watchDownloads,
 } from './loadStats';
+import { hasServer } from './game/platform';
 import { note, sendReport, watchErrors } from './loadReport';
 import { unityFiles } from './unityBuild';
 
@@ -37,6 +38,8 @@ declare global {
   interface Window {
     /** Defined by the Unity loader script once it has loaded. */
     createUnityInstance?: CreateUnityInstance;
+    /** Read by the game's RedditBridge.jslib. False in the web version, which has no server. */
+    shadowAkharaHasServer?: boolean;
   }
 }
 
@@ -149,6 +152,8 @@ async function start() {
       : window.devicePixelRatio,
   };
 
+  // Without a server, the game keeps the daily streak on this device and says the leaderboard is on Reddit.
+  window.shadowAkharaHasServer = hasServer;
   watchErrors();
   watchDownloads((url) => gameFiles.some((file) => url.endsWith(file)));
   const refresh = window.setInterval(showProgress, REFRESH_MS);

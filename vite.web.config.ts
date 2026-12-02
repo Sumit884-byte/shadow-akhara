@@ -20,6 +20,7 @@ export default defineConfig({
     emptyOutDir: true,
     assetsDir: 'build',
     chunkSizeWarningLimit: 2000,
-    rollupOptions: { input: fromRoot('src/client/game.html') },
+    // v2 (Unity) opens at / and the Phaser game stays at /game.html.
+    rollupOptions: { input: [fromRoot('src/client/unity.html'), fromRoot('src/client/game.html')] },
   },
 });

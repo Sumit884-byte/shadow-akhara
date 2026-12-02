@@ -7,8 +7,9 @@
   "scripts": {
     "prebuild": "node tools/patchUnityLoader.mjs",
     "build": "vite build",
+    "prebuild:web": "node tools/patchUnityLoader.mjs",
     "build:web": "vite build --config vite.web.config.ts",
-    "play": "npm run build:web && vite preview --config vite.web.config.ts --open /game.html",
+    "play": "npm run build:web && vite preview --config vite.web.config.ts --open /unity.html",
     "deploy": "npm run test:types && npm run lint && devvit upload",
     "dev": "devvit playtest",
     "launch": "npm run deploy && devvit publish",

@@ -1,6 +1,8 @@
 // Records what happens while v2 loads, so a start that fails or hangs inside Reddit can be diagnosed from the
 // app's logs (`npx devvit logs`). It keeps the most recent lines and sends them once per stage.
 
+import { hasServer } from './game/platform';
+
 const MAX_LINES = 40;
 const lines: string[] = [];
 const sent = new Set<string>();
@@ -45,7 +47,8 @@ export const watchErrors = () => {
 
 /** Sends what has been recorded, once for each stage name. */
 export const sendReport = (stage: string) => {
-  if (sent.has(stage)) return;
+  // The web version has no server to send it to.
+  if (!hasServer || sent.has(stage)) return;
   sent.add(stage);
   note(`report: ${stage}`);
   void fetch('/api/v2/load-report', {
