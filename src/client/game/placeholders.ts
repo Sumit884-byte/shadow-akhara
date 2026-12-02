@@ -1162,6 +1162,21 @@ export const createEffectTextures = (
     ctx.fillStyle = '#d6f4ff';
     ctx.fillRect(1, 0, 2, 28);
   });
+  addCanvas(textures, 'fx_arrow', 84, 16, (ctx) => {
+    ctx.fillStyle = '#241632';
+    ctx.fillRect(4, 5, 66, 6);
+    ctx.fillStyle = '#e0a458';
+    ctx.fillRect(6, 7, 62, 2);
+    ctx.fillStyle = '#ff5a3c';
+    ctx.fillRect(2, 1, 16, 5);
+    ctx.fillRect(2, 10, 16, 5);
+    ctx.fillStyle = '#fff6df';
+    ctx.beginPath();
+    ctx.moveTo(84, 8);
+    ctx.lineTo(66, 1);
+    ctx.lineTo(66, 15);
+    ctx.fill();
+  });
   addCanvas(textures, 'fx_wind', 80, 4, (ctx) => {
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 1, 80, 2);
