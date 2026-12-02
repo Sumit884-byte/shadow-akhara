@@ -9,9 +9,11 @@
     />
     <title>Shadow Akhara</title>
   </head>
-  <body class="app">
+  <body class="app v2">
     <main class="content">
-      <h1 class="title">Shadow Akhara</h1>
+      <!-- The title is in the v2 art behind it, so screen readers still get it but it isn't shown twice. -->
+      <h1 class="title visually-hidden">Shadow Akhara</h1>
+      <p class="badge">NEW: Daily Special Fight with leaderboard and streaks</p>
       <p class="description">
         Break their Grip. Snatch their weapon. Win the bout with it.
       </p>
@@ -19,6 +21,7 @@
       <button class="start-button" id="start-button" type="button">
         Enter the Akhara
       </button>
+      <p class="tip">Best played in landscape: turn your phone sideways</p>
     </main>
     <script type="module" src="splash.ts" defer></script>
   </body>

@@ -9,3 +9,6 @@ dist-web
 # Local developer notes
 /docs/
 /AGENTS.md
+
+# Python bytecode from the trailer script
+__pycache__/

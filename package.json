@@ -5,8 +5,10 @@
   "license": "BSD-3-Clause",
   "type": "module",
   "scripts": {
+    "prebuild": "node tools/patchUnityLoader.mjs",
     "build": "vite build",
     "build:web": "vite build --config vite.web.config.ts",
+    "play": "npm run build:web && vite preview --config vite.web.config.ts --open /game.html",
     "deploy": "npm run test:types && npm run lint && devvit upload",
     "dev": "devvit playtest",
     "launch": "npm run deploy && devvit publish",
